@@ -8,23 +8,6 @@
  * quase completo; algumas regras de produção estão INTENCIONALMENTE
  * incompletas e marcadas com TODO.
  *
- * =====================================================================
- * TAREFA DOS ALUNOS:
- *
- * (C) Regras de EXPRESSÃO BOOLEANA [TODO-C]:
- *     As regras para os operadores lógicos '&&' e '||' estão presentes
- *     mas as ações semânticas (construção de nó AST) estão incompletas.
- *     Você deve preencher as chamadas a ast_new() nas ações marcadas.
- *
- * (D) Regras de CHAMADA DE FUNÇÃO [TODO-D]:
- *     A regra para lista de argumentos está esqueleto. Você deve
- *     completá-la para suportar listas de zero ou mais argumentos
- *     separados por vírgula, construindo a lista via ast_append().
- *
- * Após completar (C) e (D), o parser deverá reconhecer e construir a
- * AST correta para 100% dos programas de teste fornecidos.
- * =====================================================================
- *
  * REFERÊNCIA RÁPIDA DO BISON:
  *   $1, $2, ...  — atributos dos símbolos do lado direito da regra
  *   $$           — atributo do símbolo do lado esquerdo (resultado)
@@ -401,25 +384,18 @@ expr
     | expr TK_OC_EQ expr    { $$ = ast_new(AST_EXPR_BINARY, "==", yylineno); $$->children[0]=$1; $$->children[1]=$3; }
     | expr TK_OC_NE expr    { $$ = ast_new(AST_EXPR_BINARY, "!=", yylineno); $$->children[0]=$1; $$->children[1]=$3; }
 
-    /* Operadores lógicos
-     *
-     * TODO-C: as ações semânticas abaixo estão INCOMPLETAS.
-     * Complete as chamadas a ast_new() para criar o nó AST_EXPR_BINARY
-     * com o operador correto ("&&" ou "||") e os dois filhos ($1 e $3).
-     * Siga o mesmo padrão das regras relacionais acima.
-     */
+    /* Operadores lógicos */
     | expr TK_OC_AND expr
         {
-            /* TODO-C-1: substitua NULL pelo nó correto */
-            $$ = NULL;  /* <-- INCOMPLETO: crie o nó AST_EXPR_BINARY aqui */
-            /* Dica: $$ = ast_new(AST_EXPR_BINARY, "&&", yylineno);
-             *        $$->children[0] = $1;
-             *        $$->children[1] = $3;          */
+            $$ = ast_new(AST_EXPR_BINARY, "&&", yylineno);
+            $$->children[0] = $1;
+            $$->children[1] = $3;     
         }
     | expr TK_OC_OR expr
         {
-            /* TODO-C-2: substitua NULL pelo nó correto */
-            $$ = NULL;  /* <-- INCOMPLETO: crie o nó AST_EXPR_BINARY aqui */
+            $$ = ast_new(AST_EXPR_BINARY, "||", yylineno);
+            $$->children[0] = $1;
+            $$->children[1] = $3; 
         }
 
     /* Operador unário de negação lógica */
@@ -481,20 +457,9 @@ expr_list
     | expr_list_ne   { $$ = $1;   }
     ;
 
-/*
- * TODO-D: a regra abaixo está INCOMPLETA.
- * Atualmente ela só reconhece uma única expressão.
- * Você deve adicionar uma regra para uma lista de expressões
- * separadas por vírgula, usando ast_append() para encadear os nós.
- *
- * Formato esperado: expr  |  expr_list_ne ',' expr
- *
- * Siga o mesmo padrão de param_list_ne acima.
- */
 expr_list_ne
-    : expr
-        { $$ = $1; }
-    /* TODO-D: adicione aqui a regra para lista com múltiplos argumentos */
+    : expr                     { $$ = $1; }
+    | expr_list_ne ',' expr    { $$ = ast_append($1, $3); }
     ;
 
 /* ------- lvalue (lado esquerdo de atribuição) ------- */

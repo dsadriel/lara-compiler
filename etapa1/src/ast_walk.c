@@ -9,26 +9,6 @@
  * a função ast_count_nodes() compila e executa, mas não produz resultados
  * corretos ainda. O procedimento ast_count_leaves() está totalmente
  * esqueleto (retorna sempre 0).
- *
- * =====================================================================
- * TAREFA DOS ALUNOS:
- *
- * (E) Complete ast_count_nodes() para que ela retorne o número TOTAL
- *     de nós na AST, incluindo todos os descendentes via 'next'.
- *     A versão atual não percorre o encadeamento via 'next'.
- *
- * (F) Implemente ast_count_leaves() do zero. Um nó é "folha" quando
- *     todos os seus filhos são NULL E next também é NULL.
- *     Dica: o tipo do nó pode ajudar (AST_SYMBOL, AST_LIT_*), mas
- *     a definição estrutural de "folha" é mais robusta.
- *
- * (G) Implemente ast_max_depth() — retorna a profundidade máxima
- *     da árvore (comprimento do caminho mais longo da raiz a uma folha).
- *     A raiz tem profundidade 0.
- *
- * A função main_walk() ao final do arquivo demonstra como chamar
- * essas funções após a análise sintática.
- * =====================================================================
  */
 
 #include <stdio.h>
@@ -37,13 +17,6 @@
 
 /* -----------------------------------------------------------------------
  * (E) ast_count_nodes — conta o número total de nós da AST
- *
- * VERSÃO ATUAL: percorre apenas os filhos (children[]), ignorando
- * o encadeamento via 'next'. Por isso, em programas com múltiplos
- * comandos ou declarações, a contagem ficará incorreta.
- *
- * TODO-E: corrija a função para também contar os nós encadeados via
- * 'next'. Dica: adicione a chamada recursiva correspondente.
  * ----------------------------------------------------------------------- */
 int ast_count_nodes(const ast_node_t *node)
 {
@@ -56,46 +29,66 @@ int ast_count_nodes(const ast_node_t *node)
     for (int i = 0; i < AST_MAX_CHILDREN; i++)
         count += ast_count_nodes(node->children[i]);
 
-    /* TODO-E: adicione aqui a contagem recursiva via 'next' */
-    /* count += ast_count_nodes(node->next); */  /* <-- descomente e ajuste */
+    count += ast_count_nodes(node->next); 
 
     return count;
 }
 
 /* -----------------------------------------------------------------------
  * (F) ast_count_leaves — conta o número de folhas da AST
- *
- * VERSÃO ATUAL: esqueleto — sempre retorna 0.
- *
- * TODO-F: implemente esta função. Um nó é folha quando todos os seus
- * filhos são NULL E next é NULL. Percorra recursivamente a árvore.
  * ----------------------------------------------------------------------- */
 int ast_count_leaves(const ast_node_t *node)
 {
-    /* TODO-F: implementar */
-    (void)node;  /* evita warning de parâmetro não usado — remova ao implementar */
-    return 0;
+
+    if (node == NULL)
+        return 0;
+
+    int count = 0;  /* inicia o contador */
+    int isLeaf = 1; /* indica se é folha */
+
+    /* Percorre todos os filhos */
+    for (int i = 0; i < AST_MAX_CHILDREN; i++) {
+        /* Verifica o filho existe, se exitir, não é folha */
+        if(node->children[i] != NULL) {
+            isLeaf = 0;
+        }
+
+        count += ast_count_leaves(node->children[i]);
+    }
+        
+
+    /* Percorre o próximo do encademaneto */
+    count += ast_count_leaves(node->next); 
+
+    /* Verifica existe próximo, se exitir, não é folha */
+     if(node->next != NULL)
+            isLeaf = 0; 
+
+    count += isLeaf;
+
+    return count;
 }
 
 /* -----------------------------------------------------------------------
  * (G) ast_max_depth — retorna a profundidade máxima da AST
- *
- * A raiz tem profundidade 0. Cada nível de filho adiciona 1.
- * O encadeamento 'next' NÃO aumenta a profundidade (é mesmo nível).
- *
- * VERSÃO ATUAL: esqueleto — sempre retorna 0.
- *
- * TODO-G: implemente esta função.
- * Dica: use a função auxiliar max(a, b) definida abaixo.
  * ----------------------------------------------------------------------- */
 static int max(int a, int b) { return (a > b) ? a : b; }
 
 int ast_max_depth(const ast_node_t *node)
 {
-    /* TODO-G: implementar */
-    (void)node;
-    (void)max;   /* evita warning — remova ao implementar */
-    return 0;
+    if (node == NULL)
+        return -1;
+
+    int maxDepth = 0;
+
+    /* Percorre todos os filhos */
+    for (int i = 0; i < AST_MAX_CHILDREN; i++)
+        maxDepth = max(maxDepth, 1 + ast_max_depth(node->children[i])); 
+
+    /* Percorre o próximo do encademaneto */
+    maxDepth = max(maxDepth, ast_max_depth(node->next));
+
+    return maxDepth;
 }
 
 /* -----------------------------------------------------------------------

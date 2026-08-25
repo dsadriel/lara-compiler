@@ -4,19 +4,6 @@
  * INF01083 — Linguagens de Programação II / Compiladores — 2026/1
  * UFRGS / INF — Prof. Nicolas Maillard
  *
- * =====================================================================
- * TAREFA DOS ALUNOS:
- *
- * (A) TODO-A [espaço em branco]:
- *     A regra  [ \n]+  abaixo ignora apenas espaço e newline.
- *     Edite a expressão regular para também ignorar '\t' e '\r'.
- *     Dica: use uma classe de caracteres [ \n\t\r].
- *
- * (B) TODO-B [número float com expoente]:
- *     A definição FLOAT só aceita ponto decimal, não aceita expoente.
- *     Estenda-a para também aceitar notação científica: 1.5e10, 2.3E-4.
- *     Formato do expoente: (e|E)(+|-)?{DIGIT}+  — deve ser OPCIONAL.
- * =====================================================================
  */
 
 %{
@@ -47,11 +34,10 @@ INT         {DIGIT}+
  * Versão atual: aceita  d*.d+  ou  d+.d*  (sem expoente).
  * Expoente a adicionar: (e|E)(+|-)?{DIGIT}+
  */
-FLOAT       {DIGIT}*"."{DIGIT}+|{DIGIT}+"."{DIGIT}*
-
+FLOAT       ({DIGIT}*"."{DIGIT}+|{DIGIT}+"."{DIGIT}*)([eE][+-]?{DIGIT}+)?
 %%
 
-[ \n]+      { /* TODO-A: adicione \t e \r — espaço em branco incompleto */ }
+[ \n\t\r]+     { /* ignora espaço em branco */ }
 
 "//".*      { }
 
