@@ -120,7 +120,7 @@
 
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 typedef union YYSTYPE
-#line 70 "src/parser.y"
+#line 53 "src/parser.y"
 {
     char        *sval;   /* string (lexemas de ID, LIT_INT, LIT_FLOAT, etc.) */
     ast_node_t  *node;   /* nó da AST */
