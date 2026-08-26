@@ -1,3 +1,4 @@
 *.o
 lara
 parser.tab.c
+.DS_Store
