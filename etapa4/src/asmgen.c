@@ -236,45 +236,37 @@ void asmgen_instr(asmgen_ctx_t *ctx, const tac_instr_t *instr)
             break;
         }
 
-        /*
-         * TODO-E4-A: Implemente TAC_ADD (result = arg1 + arg2)
-         *
-         * Emita:
-         *   movq arg1, %rax
-         *   addq arg2, %rax
-         *   movq %rax, result
-         *
-         * Lembre-se de obter os operandos via asmgen_operand(ctx, ...)
-         * e liberar a memória com free().
-         */
         case TAC_ADD: {
+            char *arg1 = asmgen_operand(ctx, instr->arg1);
+            char *arg2 = asmgen_operand(ctx, instr->arg2);
+            char *result = asmgen_operand(ctx, instr->result);
+            fprintf(out, "    movq    %s, %%rax\n", arg1);
+            fprintf(out, "    addq    %s, %%rax\n", arg2);
+            fprintf(out, "    movq    %%rax, %s\n", result);
+            free(arg1); free(arg2); free(result);
             break;
         }
 
-        /*
-         * TODO-E4-A: Implemente TAC_SUB (result = arg1 - arg2)
-         *
-         * Emita:
-         *   movq arg1, %rax
-         *   subq arg2, %rax
-         *   movq %rax, result
-         */
         case TAC_SUB: {
-            /* TODO-E4-A: implemente aqui */
+            char *arg1 = asmgen_operand(ctx, instr->arg1);
+            char *arg2 = asmgen_operand(ctx, instr->arg2);
+            char *result = asmgen_operand(ctx, instr->result);
+            fprintf(out, "    movq    %s, %%rax\n", arg1);
+            fprintf(out, "    subq    %s, %%rax\n", arg2);
+            fprintf(out, "    movq    %%rax, %s\n", result);
+            free(arg1); free(arg2); free(result);
             break;
         }
 
-        /*
-         * TODO-E4-A: Implemente TAC_MUL (result = arg1 * arg2)
-         *
-         * Emita:
-         *   movq arg1, %rax
-         *   movq arg2, %rcx
-         *   imulq %rcx, %rax
-         *   movq %rax, result
-         */
         case TAC_MUL: {
-            /* TODO-E4-A: implemente aqui */
+            char *arg1 = asmgen_operand(ctx, instr->arg1);
+            char *arg2 = asmgen_operand(ctx, instr->arg2);
+            char *result = asmgen_operand(ctx, instr->result);
+            fprintf(out, "    movq    %s, %%rax\n", arg1);
+            fprintf(out, "    movq    %s, %%rcx\n", arg2);
+            fprintf(out, "    imulq    %%rcx, %%rax\n");
+            fprintf(out, "    movq    %%rax, %s\n", result);
+            free(arg1); free(arg2); free(result);
             break;
         }
 
