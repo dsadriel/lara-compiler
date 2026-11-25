@@ -298,19 +298,19 @@ void asmgen_instr(asmgen_ctx_t *ctx, const tac_instr_t *instr)
             break;
         }
 
-        /*
-         * TODO-E4-B: Implemente os operadores relacionais:
-         * TAC_LT, TAC_GT, TAC_LE, TAC_GE, TAC_EQ, TAC_NE
-         *
-         * Emita:
-         *   movq arg1, %rax
-         *   cmpq arg2, %rax          (compara %rax com arg2)
-         *   <setcc> %al              (use relop_setcc(instr->op) para o setcc)
-         *   movzbq %al, %rax         (estende para 64 bits)
-         *   movq %rax, result
-         */
         case TAC_LT: case TAC_GT: case TAC_LE:
         case TAC_GE: case TAC_EQ: case TAC_NE: {
+            char *arg1 = asmgen_operand(ctx, instr->arg1);
+            char *arg2 = asmgen_operand(ctx, instr->arg2);
+            char *result = asmgen_operand(ctx, instr->result);
+            const char *op = relop_setcc(instr->op);
+
+            fprintf(out, "    movq    %s, %%rax\n", arg1);
+            fprintf(out, "    cmpq    %s, %%rax\n", arg2);
+            fprintf(out, "    %s      %%al\n", op);
+            fprintf(out, "    movzbq    %%al, %%rax\n");
+            fprintf(out, "    movq    %%rax, %s\n", result);
+            free(arg1); free(arg2); free(result);
             break;
         }
 
