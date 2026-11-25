@@ -156,19 +156,11 @@ static void asmgen_call(asmgen_ctx_t *ctx, const tac_instr_t *call_instr,
 {
     FILE *out = ctx->out;
 
-    /*
-     * TODO-E4-C: Carregue os primeiros argumentos nos registradores da ABI.
-     *
-     * A convenção do Linux x86-64 passa os primeiros 6 inteiros em:
-     *   %rdi, %rsi, %rdx, %rcx, %r8, %r9 (disponíveis em arg_regs[i])
-     *
-     * Para cada i de 0 até min(nparams - 1, n_arg_regs - 1):
-     *   1. Obtenha a representação do operando:
-     *      char *src = asmgen_operand(ctx, params[i]);
-     *   2. Emita instrução movq:
-     *      fprintf(out, "    movq    %s, %s\n", src, arg_regs[i]);
-     *   3. Libere src com free().
-     */
+    for (int i = 0; i < nparams && i < n_arg_regs; i++){
+        char *src = asmgen_operand(ctx, params[i]);
+        fprintf(out, "    movq    %s, %s\n", src, arg_regs[i]);
+        free(src);
+    }
 
     /* Argumentos excedentes na pilha (fornecido pronto para funções com > 6 args) */
     int extra = nparams > n_arg_regs ? nparams - n_arg_regs : 0;
@@ -189,13 +181,11 @@ static void asmgen_call(asmgen_ctx_t *ctx, const tac_instr_t *call_instr,
         fprintf(out, "    addq    $%d, %%rsp\n", cleanup * 8);
     }
 
-    /*
-     * TODO-E4-C: Se a chamada possui valor de retorno (call_instr->result != NULL):
-     *   O resultado da função é devolvido pela ABI em %rax.
-     *   Obtenha o operando de destino com asmgen_operand(ctx, call_instr->result),
-     *   emita "    movq    %%rax, %s\n" e libere com free().
-     */
-    /* TODO-E4-C: implemente a recuperação de retorno aqui */
+    if(call_instr->result != NULL){
+        char *result = asmgen_operand(ctx, call_instr->result);
+        fprintf(out, "    movq    %%rax, %s\n", result);
+        free(result);
+    }
 }
 
 /* -----------------------------------------------------------------------
