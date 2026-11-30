@@ -2,3 +2,6 @@
 lara
 parser.tab.c
 .DS_Store
+lex.yy.c
+parser.tab.h
+*.tar.gz
